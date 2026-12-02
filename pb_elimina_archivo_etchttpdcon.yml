@@ -1,0 +1,13 @@
+- name: Eliminar archivo y levantar servicio httpd en RHEL 10
+  hosts: all
+  gather_facts: false
+  become: true
+  tasks:
+  - name: Eliminar archivozz_test_error.conf
+    ansible.builtin.file:
+      path: /etc/httpd/conf.d/zz_test_error.conf
+      state: absent
+  - name: Levantar servicio httpd
+    ansible.builtin.service:
+      name: httpd
+      state: started
