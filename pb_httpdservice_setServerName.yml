@@ -1,19 +1,27 @@
 ---
-- name: Modificar nombre del servidor del servicio httpd
+- name: Actualizar configuración de httpd
   hosts: all
   gather_facts: true
   become: true
   tasks:
-  - name: Modificar nombre del servidor del servicio httpd
+  - name: Modificar nombre del servidor en el archivo de configuración
     ansible.builtin.lineinfile:
       path: /etc/httpd/conf/httpd.conf
-      regexp: '^ ServerName '
-      line: ' ServerName {{ ansible_fqdn }}'
+      regexp: '^ServerName '
+      line: ServerName {{ ansible_fqdn }}
+      backrefs: true
     notify:
-    - reiniciar_httpd
-  - name: reiniciar_httpd
+    - Reiniciar httpd
+  - name: Asegurarse de que el módulo de rewrite esté habilitado
+    ansible.builtin.lineinfile:
+      path: /etc/httpd/conf/httpd.conf
+      line: LoadModule rewrite_module modules/mod_rewrite.so
+      insertbefore: BOF
+      state: present
+    notify:
+    - Reiniciar httpd
+  handlers:
+  - name: Reiniciar httpd
     ansible.builtin.service:
       name: httpd
-      state: reloaded
-  vars:
-    ansible_python_interpreter: /usr/bin/python3
+      state: restarted
