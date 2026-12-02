@@ -1,0 +1,14 @@
+---
+- name: Configura la directiva ServerName en el archivo httpd.conf
+  hosts: all
+  gather_facts: false
+  become: true
+  tasks:
+  - name: Configura la directiva ServerName en el archivo httpd.conf
+    ansible.builtin.lineinfile:
+      path: /etc/httpd/conf/httpd.conf
+      line: ServerName {{ ansible_fqdn }}
+      regexp: ^ServerName
+      state: present
+      create: true
+      mode: 420
