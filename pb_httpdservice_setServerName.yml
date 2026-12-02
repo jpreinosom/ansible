@@ -1,13 +1,19 @@
 ---
-- name: Configurar el servidor Apache con el nombre de dominio completo
+- name: Modificar nombre del servidor del servicio httpd
   hosts: all
   gather_facts: true
   become: true
   tasks:
-  - name: Agregar la directiva ServerName al archivo httpd.conf
+  - name: Modificar nombre del servidor del servicio httpd
     ansible.builtin.lineinfile:
       path: /etc/httpd/conf/httpd.conf
-      line: ServerName {{ ansible_fqdn }}
-      state: present
-      insertafter: EOF
-      create: true
+      regexp: '^ ServerName '
+      line: ' ServerName {{ ansible_fqdn }}'
+    notify:
+    - reiniciar_httpd
+  - name: reiniciar_httpd
+    ansible.builtin.service:
+      name: httpd
+      state: reloaded
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
