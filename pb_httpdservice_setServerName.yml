@@ -1,14 +1,13 @@
 ---
-- name: Configura la directiva ServerName en el archivo httpd.conf
+- name: Configurar el servidor Apache con el nombre de dominio completo
   hosts: all
-  gather_facts: false
+  gather_facts: true
   become: true
   tasks:
-  - name: Configura la directiva ServerName en el archivo httpd.conf
+  - name: Agregar la directiva ServerName al archivo httpd.conf
     ansible.builtin.lineinfile:
       path: /etc/httpd/conf/httpd.conf
       line: ServerName {{ ansible_fqdn }}
-      regexp: ^ServerName
       state: present
+      insertafter: EOF
       create: true
-      mode: 420
